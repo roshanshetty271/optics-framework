@@ -33,6 +33,9 @@ shopt -s nullglob
 # Each journey's SMS shows as a heads-up notification over the top of the screen, with
 # the same link text the journey presses in Messages.
 adb -s "$serial" shell settings put global heads_up_notifications_enabled 0
+# The emulator has a hardware keyboard. The on-screen one, with Chrome's autofill bar
+# above it, shrinks the page and leaves the Sign in button outside it.
+adb -s "$serial" shell settings put secure show_ime_with_hard_keyboard 0
 
 timeout --kill-after=30s 15m poetry run pytest -c pytest.toml --no-cov \
   --junitxml="$out/junit.xml" --basetemp="$out/pytest" \

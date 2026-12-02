@@ -53,16 +53,15 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      # The journeys press through the first-run screens of the Messages and Chrome in
-      # this image; Chrome 134 and older name the button that skips sign-in differently.
-      # On the default 2 cores, Messages lags the journey's steps after each wipe. Like an
-      # emulator from Android Studio it has a hardware keyboard: the on-screen one shrinks
-      # the page and leaves the Sign in button outside it.
+      # This image has the Messages and Chrome whose first-run screens the journeys press
+      # through (Chrome 134 and older name the button that skips sign-in differently).
+      # The Google Play image updates Play services soon after boot, and Android kills
+      # Messages with it. On the default 2 cores, Messages lags the journey's steps.
       - name: Run the journeys
         uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: '37.0'
-          target: google_apis_playstore
+          target: google_apis
           arch: x86_64
           profile: pixel_6
           cores: 4
