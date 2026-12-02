@@ -166,7 +166,7 @@ def test_screen_elements_list_the_whole_page_with_locators(tmp_path, emulator, o
 
 def test_full_screen_elements_keep_the_webview_to_scroll(tmp_path, emulator, order_link):
     project = _project(tmp_path, emulator, order_link, [
-        "Assert Presence,css=#email,20",
+        "Assert Presence,css=#missing,20",
         "Get Screen Elements",
     ])
 
