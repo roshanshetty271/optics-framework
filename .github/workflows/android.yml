@@ -9,7 +9,7 @@ jobs:
   # emulator. They skip without one, so the pytest matrix in tests.yml never runs them.
   journeys:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 25
     permissions:
       contents: read
     env:
@@ -53,13 +53,18 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      # The journeys press through the first-run screens of the Messages and Chrome in
+      # this image; Chrome 134 and older label its sign-in button differently. On the
+      # default 2 cores, Messages lags the journey's steps after each wipe.
       - name: Run the journeys
         uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
-          api-level: 35
+          api-level: '37.0'
           target: google_apis_playstore
           arch: x86_64
           profile: pixel_6
+          cores: 4
+          ram-size: 4096M
           emulator-boot-timeout: 300
           script: bash .github/scripts/android-journeys.sh
       # A journey skips without a device and pytest counts a skip as a pass, so a

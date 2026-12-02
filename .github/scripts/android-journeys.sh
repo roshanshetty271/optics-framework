@@ -22,8 +22,7 @@ shopt -s nullglob
     image=${props#"$ANDROID_HOME/system-images/"}
     echo "| ${image%/source.properties} | revision $(sed -n 's/^Pkg.Revision=//p' "$props") |"
   done
-  emulator=$("$ANDROID_HOME/emulator/emulator" -version 2>&1 || true)
-  echo "| Emulator | $(awk '/emulator version/ { sub(/.*version /, ""); print; exit }' <<< "$emulator") |"
+  echo "| Emulator | revision $(sed -n 's/^Pkg.Revision=//p' "$ANDROID_HOME/emulator/source.properties") |"
   echo "| Build | $(adb -s "$serial" shell getprop ro.build.fingerprint) |"
   for package in com.google.android.apps.messaging com.android.chrome; do
     info=$(adb -s "$serial" shell dumpsys package "$package")
