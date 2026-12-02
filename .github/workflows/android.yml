@@ -1,6 +1,6 @@
 name: android
 
-# Run by hand from the Actions tab: an emulator run is too slow for every pull request.
+# Run from the Actions tab when a change needs it, not on every pull request.
 on:
   workflow_dispatch:
 
@@ -54,8 +54,10 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       # The journeys press through the first-run screens of the Messages and Chrome in
-      # this image; Chrome 134 and older label its sign-in button differently. On the
-      # default 2 cores, Messages lags the journey's steps after each wipe.
+      # this image; Chrome 134 and older name the button that skips sign-in differently.
+      # On the default 2 cores, Messages lags the journey's steps after each wipe. Like an
+      # emulator from Android Studio it has a hardware keyboard: the on-screen one shrinks
+      # the page and leaves the Sign in button outside it.
       - name: Run the journeys
         uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
@@ -65,6 +67,7 @@ jobs:
           profile: pixel_6
           cores: 4
           ram-size: 4096M
+          enable-hw-keyboard: true
           emulator-boot-timeout: 300
           script: bash .github/scripts/android-journeys.sh
       # A journey skips without a device and pytest counts a skip as a pass, so a

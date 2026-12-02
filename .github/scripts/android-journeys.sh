@@ -30,6 +30,10 @@ shopt -s nullglob
   done
 } | tee -a "$GITHUB_STEP_SUMMARY"
 
+# Each journey's SMS shows as a heads-up notification over the top of the screen, with
+# the same link text the journey presses in Messages.
+adb -s "$serial" shell settings put global heads_up_notifications_enabled 0
+
 timeout --kill-after=30s 15m poetry run pytest -c pytest.toml --no-cov \
   --junitxml="$out/junit.xml" --basetemp="$out/pytest" \
   tests/integration/test_appium_app_to_browser.py
