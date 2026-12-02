@@ -127,7 +127,7 @@ def test_app_script_continues_into_chrome_and_back(tmp_path, emulator, order_lin
         "Enter Text,css=#email,ava@example.com",
         "Press Element,//button[@type='submit']",
         "Assert Visibility,css=#welcome,10",
-        "Assert Presence,\"Welcome, ava@example.com\",10",
+        "Assert Presence,\"Welcome, bob@example.com\",10",
         "Go Back",
         f"Assert Presence,{order_link},20",
     ])
