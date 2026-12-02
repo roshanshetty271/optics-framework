@@ -3,11 +3,24 @@ name: android
 # Run by hand from the Actions tab: an emulator run is too slow for every pull request.
 on:
   workflow_dispatch:
+  push:
+    branches: ['probe/**']
 
 jobs:
   # The journeys in tests/integration/test_appium_app_to_browser.py on an Android
   # emulator. They skip without one, so the pytest matrix in tests.yml never runs them.
   journeys:
+    name: journeys (${{ matrix.api-level }} ${{ matrix.target }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {api-level: 33, target: google_apis_playstore}
+          - {api-level: 34, target: google_apis_playstore}
+          - {api-level: 35, target: google_apis_playstore}
+          - {api-level: 35, target: google_apis}
+          - {api-level: 36, target: google_apis_playstore}
+          - {api-level: 36, target: google_apis}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -56,8 +69,8 @@ jobs:
       - name: Run the journeys
         uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
-          api-level: 35
-          target: google_apis_playstore
+          api-level: ${{ matrix.api-level }}
+          target: ${{ matrix.target }}
           arch: x86_64
           profile: pixel_6
           emulator-boot-timeout: 300
@@ -87,9 +100,9 @@ jobs:
       - name: Stop Appium
         if: always()
         run: kill "$(cat "$RUNNER_TEMP/android/appium.pid")" 2> /dev/null || true
-      - if: failure()
+      - if: always()
         uses: actions/upload-artifact@4cec3d8aa04e39d1a68397de0c4cd6fb9dce8ec1 # v4.6.1
         with:
-          name: android-journeys
+          name: android-journeys-${{ matrix.api-level }}-${{ matrix.target }}
           path: ${{ runner.temp }}/android/
           if-no-files-found: ignore
