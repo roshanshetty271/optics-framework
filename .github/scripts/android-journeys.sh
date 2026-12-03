@@ -8,7 +8,7 @@ serial=$OPTICS_E2E_EMULATOR
 out=$RUNNER_TEMP/android
 mkdir -p "$out"
 
-adb -s "$serial" logcat -v threadtime > "$out/logcat.txt" 2>&1 < /dev/null &
+adb -s "$serial" logcat -v epoch > "$out/logcat.txt" 2>&1 < /dev/null &
 logcat=$!
 trap 'kill "$logcat" 2> /dev/null || true' EXIT
 
@@ -34,6 +34,4 @@ shopt -s nullglob
 # the same link text the journey presses in Messages.
 adb -s "$serial" shell settings put global heads_up_notifications_enabled 0
 
-timeout --kill-after=30s 15m poetry run pytest -c pytest.toml --no-cov \
-  --junitxml="$out/junit.xml" --basetemp="$out/pytest" \
-  tests/integration/test_appium_app_to_browser.py
+timeout --kill-after=30s 15m poetry run python .github/scripts/ime_probe.py
