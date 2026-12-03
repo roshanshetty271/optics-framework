@@ -36,6 +36,11 @@ adb -s "$serial" shell settings put global heads_up_notifications_enabled 0
 
 echo "{\"host_before\": $(date +%s.%N), \"device\": $(adb -s "$serial" shell date +%s.%N | tr -d "\r"), \"host_after\": $(date +%s.%N)}" > "$out/clock.json"
 
+status=0
 timeout --kill-after=30s 15m poetry run pytest -c pytest.toml --no-cov \
   --junitxml="$out/junit.xml" --basetemp="$out/pytest" \
-  tests/integration/test_appium_app_to_browser.py
+  tests/integration/test_appium_app_to_browser.py || status=$?
+
+# Experiment: acceptance checks after the journeys, which they cannot affect; the job's result stays the journeys'.
+timeout --kill-after=30s 8m poetry run python .github/scripts/acceptance_probe.py || true
+exit "$status"
