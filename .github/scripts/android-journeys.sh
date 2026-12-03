@@ -8,7 +8,7 @@ serial=$OPTICS_E2E_EMULATOR
 out=$RUNNER_TEMP/android
 mkdir -p "$out"
 
-adb -s "$serial" logcat -v threadtime > "$out/logcat.txt" 2>&1 < /dev/null &
+adb -s "$serial" logcat -v epoch > "$out/logcat.txt" 2>&1 < /dev/null &
 logcat=$!
 trap 'kill "$logcat" 2> /dev/null || true' EXIT
 
@@ -33,6 +33,8 @@ shopt -s nullglob
 # Each journey's SMS shows as a heads-up notification over the top of the screen, with
 # the same link text the journey presses in Messages.
 adb -s "$serial" shell settings put global heads_up_notifications_enabled 0
+
+echo "{\"host_before\": $(date +%s.%N), \"device\": $(adb -s "$serial" shell date +%s.%N | tr -d "\r"), \"host_after\": $(date +%s.%N)}" > "$out/clock.json"
 
 timeout --kill-after=30s 15m poetry run pytest -c pytest.toml --no-cov \
   --junitxml="$out/junit.xml" --basetemp="$out/pytest" \

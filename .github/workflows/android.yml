@@ -102,7 +102,7 @@ jobs:
       - name: Stop Appium
         if: always()
         run: kill "$(cat "$RUNNER_TEMP/android/appium.pid")" 2> /dev/null || true
-      - if: failure()
+      - if: always()
         uses: actions/upload-artifact@4cec3d8aa04e39d1a68397de0c4cd6fb9dce8ec1 # v4.6.1
         with:
           name: android-journeys
