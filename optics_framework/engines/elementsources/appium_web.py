@@ -38,7 +38,7 @@ _KEYBOARD_PENDING_JS = (
 # field other than the target keeps focus, wait once per typing in it: "observe" until a keyboard is up and the viewport
 # and target have held still for the quiet time, "fixed" for the cap; either way at most the cap. The field keeps focus,
 # and locate measures the target afterwards.
-_ANDROID_SETTLE_MODE = "observe"
+_ANDROID_SETTLE_MODE = "fixed"
 _ANDROID_SETTLE_CAP_MS = 6000
 _ANDROID_QUIET_MS = 500
 _ANDROID_SETTLE_JS = (
