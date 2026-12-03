@@ -137,7 +137,8 @@ def main():
                              {"appium_web": {"enabled": True}}, {"appium_screenshot": {"enabled": True}}],
         "execution_output_path": str(OUT / "execution_output"),
     })
-    optics.launch_app("com.android.chrome")
+    # Chrome opens on its first-run screen, not the activity Appium waits for, so start elsewhere, as the journeys do.
+    optics.launch_app("com.android.settings")
     open_page(f"{site}/index.html")
     optics.detect_and_press("Stay signed out", "40")
     session = appium_session()
