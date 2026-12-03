@@ -25,12 +25,44 @@ _CENTER_IN_VIEWPORT_JS = (
     "return x >= v.offsetLeft && x <= v.offsetLeft + v.width && y >= v.offsetTop && y <= v.offsetTop + v.height;"
 )
 _CLOSE_KEYBOARD_JS = "document.activeElement && document.activeElement.blur();"
+_TYPING_FIELD = (
+    "textarea, [contenteditable]:not([contenteditable=false]), input:not([type=checkbox], [type=radio], [type=button],"
+    " [type=submit], [type=reset], [type=file], [type=range], [type=color], [type=image], [type=hidden])"
+)
 # iOS can raise the keyboard a second after typing ends, scrolling the page; until then the viewport is near full height.
 _KEYBOARD_PENDING_JS = (
     "const a = document.activeElement, v = window.visualViewport;"
-    "return !!v && !!a && a !== arguments[0] && v.height > innerHeight * 0.8 && a.matches('textarea,"
-    " [contenteditable]:not([contenteditable=false]), input:not([type=checkbox], [type=radio], [type=button],"
-    " [type=submit], [type=reset], [type=file], [type=range], [type=color], [type=image], [type=hidden])');"
+    f"return !!v && !!a && a !== arguments[0] && v.height > innerHeight * 0.8 && a.matches('{_TYPING_FIELD}');"
+)
+# Experimental: Android can raise the keyboard seconds after typing ends, over a target measured meanwhile. While a typing
+# field other than the target keeps focus, wait once per typing in it: "observe" until a keyboard is up and the viewport
+# and target have held still for the quiet time, "fixed" for the cap; either way at most the cap. The field keeps focus,
+# and locate measures the target afterwards.
+_ANDROID_SETTLE_MODE = "observe"
+_ANDROID_SETTLE_CAP_MS = 6000
+_ANDROID_QUIET_MS = 500
+_ANDROID_SETTLE_JS = (
+    "const target = arguments[0], mode = arguments[1], capMs = arguments[2], quietMs = arguments[3];"
+    "const done = arguments[arguments.length - 1], a = document.activeElement, v = window.visualViewport;"
+    f"if (!v || !a || a === target || !a.matches('{_TYPING_FIELD}')) {{ done({{reason: 'not-eligible'}}); return; }}"
+    "if (window.__opticsSettledFor === a) { done({reason: 'already-waited'}); return; }"
+    "const t0 = performance.now(), up = () => v.height < innerHeight * 0.8;"
+    "const finish = reason => {"
+    "  window.__opticsSettledFor = a;"
+    "  a.addEventListener('input', () => { if (window.__opticsSettledFor === a) window.__opticsSettledFor = null; }, {once: true});"
+    "  done({reason, ms: Math.round(performance.now() - t0), up: up()});"
+    "};"
+    "if (mode === 'fixed') { setTimeout(() => finish('fixed'), capMs); return; }"
+    "const snap = () => { const r = target.getBoundingClientRect();"
+    "  return [v.height, v.offsetTop, v.offsetLeft, v.pageTop, r.top, r.left].map(Math.round).join(' '); };"
+    "let last = snap(), since = t0;"
+    "(function tick() {"
+    "  const now = performance.now(), s = snap();"
+    "  if (s !== last) { last = s; since = now; }"
+    "  if (up() && now - since >= quietMs) { finish('settled'); return; }"
+    "  if (now - t0 >= capMs) { finish('timeout'); return; }"
+    "  setTimeout(tick, 50);"
+    "})();"
 )
 # One round trip: the rects and the locators.
 _INSPECT_JS = (
@@ -113,8 +145,11 @@ class AppiumWeb(ElementSourceInterface, WebDomInspector):
             target = matches[position]
             if not target.is_displayed():
                 raise OpticsError(Code.E0201, message=f"'{element}' is in the page but not displayed.")
-            if self.driver.native_ui_platform() == "ios":
+            platform = self.driver.native_ui_platform()
+            if platform == "ios":
                 self._await_keyboard(driver, target)
+            elif platform == "android":
+                self._await_android_keyboard(driver, target)
             driver.execute_script(_SCROLL_INTO_VIEW_JS, target)
             self._uncover(driver, target)
             rect = self._settled_rect(target)
@@ -129,6 +164,14 @@ class AppiumWeb(ElementSourceInterface, WebDomInspector):
         deadline = time.monotonic() + _SETTLE_TIMEOUT_S
         while time.monotonic() < deadline and driver.execute_script(_KEYBOARD_PENDING_JS, target):
             time.sleep(_SETTLE_INTERVAL_S)
+
+    @staticmethod
+    def _await_android_keyboard(driver: Any, target: Any) -> None:
+        driver.set_script_timeout(_ANDROID_SETTLE_CAP_MS / 1000 + 10)
+        result = driver.execute_async_script(
+            _ANDROID_SETTLE_JS, target, _ANDROID_SETTLE_MODE, _ANDROID_SETTLE_CAP_MS, _ANDROID_QUIET_MS
+        )
+        internal_logger.debug(f"AppiumWeb: Android keyboard wait: {result}")
 
     @staticmethod
     def _uncover(driver: Any, target: Any) -> None:
