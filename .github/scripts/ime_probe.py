@@ -7,6 +7,7 @@ while logcat (epoch timestamps) records ImeTracker's own request, fail and show 
 Then it presses the target with the early Android blur switched off, as a perfect wait would.
 """
 import functools
+import gc
 import hashlib
 import http.server
 import json
@@ -83,8 +84,9 @@ class Sampler(threading.Thread):
 
 
 def appium_session():
-    with urllib.request.urlopen(f"{APPIUM}/appium/sessions", timeout=5) as response:  # nosec
-        return json.load(response)["value"][0]["id"]
+    """Optics' session: Appium 3 lists sessions only with the session_discovery insecure feature."""
+    from appium.webdriver.webdriver import WebDriver
+    return next(o for o in gc.get_objects() if isinstance(o, WebDriver)).session_id
 
 
 def keyboard_shown(session):
