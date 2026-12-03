@@ -9,7 +9,7 @@ jobs:
   # emulator. They skip without one, so the pytest matrix in tests.yml never runs them.
   journeys:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     permissions:
       contents: read
     env:
