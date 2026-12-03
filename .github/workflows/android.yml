@@ -9,7 +9,7 @@ jobs:
   # emulator. They skip without one, so the pytest matrix in tests.yml never runs them.
   journeys:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     permissions:
       contents: read
     env:
@@ -76,6 +76,6 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@4cec3d8aa04e39d1a68397de0c4cd6fb9dce8ec1 # v4.6.1
         with:
-          name: ime-probe
+          name: settle-probe
           path: ${{ runner.temp }}/android/
           if-no-files-found: ignore

@@ -34,4 +34,4 @@ shopt -s nullglob
 # the same link text the journey presses in Messages.
 adb -s "$serial" shell settings put global heads_up_notifications_enabled 0
 
-timeout --kill-after=30s 15m poetry run python .github/scripts/ime_probe.py
+timeout --kill-after=30s 22m poetry run python .github/scripts/settle_probe.py
