@@ -98,8 +98,9 @@ def main():
     })
     optics.launch_app("com.android.settings")
     open_page(f"{site}/no-keyboard.html")
-    try:  # the journeys normally pass Chrome's first run already
-        optics.detect_and_press("Stay signed out", "10")
+    try:  # the journeys normally pass Chrome's first run already; its button as the journeys find it
+        optics.detect_and_press(
+            "//*[@resource-id='com.android.chrome:id/signin_fre_dismiss_button' or @text='Stay signed out']", "10")
     except Exception:
         pass
     for n, page in enumerate(["suggest-long", "suggest-short"] * 3 + ["no-keyboard"] * 3):
