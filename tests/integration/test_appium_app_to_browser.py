@@ -92,7 +92,9 @@ def order_link(emulator, site):
     _adb(emulator, "shell", "pm", "grant", CHROME, "android.permission.POST_NOTIFICATIONS")
     # Each test opens its own conversation; Android keeps SMS history across app-data clears.
     sender = f"555{secrets.randbelow(10**7):07d}"
-    link = f"{site}/?order={sender}"
+    # Experiment harness: short enough for one line beside Messages' forward button. Wrapped, the press at the
+    # text's centre lands past its short second line and Chrome never opens.
+    link = f"{site}/?o={sender[3:]}"
     _adb(emulator, "emu", "sms", "send", sender, link)
     return link
 
